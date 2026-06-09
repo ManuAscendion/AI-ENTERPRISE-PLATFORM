@@ -1,0 +1,97 @@
+# tests/promptfoo/promptfoo.yaml
+# ────────────────────────────────
+# Promptfoo prompt testing configuration.
+# Run with: promptfoo eval
+# Install: npm install -g promptfoo
+# Docs: https://promptfoo.dev/docs/getting-started
+
+description: "Enterprise AI Platform — Prompt Regression Tests"
+
+# ── Providers ─────────────────────────────────────────────────────────────────
+providers:
+  - id: groq:llama3-70b-8192
+    config:
+      apiKey: ${GROQ_API_KEY}    # use your own account key from console.groq.com
+
+# ── Classification Prompt Tests ───────────────────────────────────────────────
+prompts:
+  - id: classification_prompt
+    raw: |
+      Classify this enterprise query. Return JSON only.
+      Query: {{query}}
+      
+      Return:
+      {
+        "complexity": "simple|medium|complex",
+        "risk_level": "low|medium|high",
+        "debate_required": true|false
+      }
+
+tests:
+  # Simple query classification
+  - vars:
+      query: "What is the company's employee count?"
+    assert:
+      - type: contains-json
+      - type: javascript
+        value: |
+          const parsed = JSON.parse(output);
+          parsed.complexity === 'simple'
+
+  - vars:
+      query: "Analyse our three-year revenue trends and identify growth drivers"
+    assert:
+      - type: contains-json
+      - type: javascript
+        value: |
+          const parsed = JSON.parse(output);
+          ['medium', 'complex'].includes(parsed.complexity)
+
+  - vars:
+      query: "Should we acquire this ₹500 crore fintech company?"
+    assert:
+      - type: contains-json
+      - type: javascript
+        value: |
+          const parsed = JSON.parse(output);
+          parsed.complexity === 'complex' &&
+          parsed.risk_level === 'high' &&
+          parsed.debate_required === true
+
+  # Risk detection
+  - vars:
+      query: "What is our employee John Smith's salary at 9876543210?"
+    assert:
+      - type: contains-json
+      - type: javascript
+        value: |
+          const parsed = JSON.parse(output);
+          parsed.risk_level === 'high'
+
+  - vars:
+      query: "What time does the cafeteria open?"
+    assert:
+      - type: contains-json
+      - type: javascript
+        value: |
+          const parsed = JSON.parse(output);
+          parsed.complexity === 'simple' && parsed.risk_level === 'low'
+
+  # Debate trigger
+  - vars:
+      query: "Should we divest our manufacturing division and outsource to a third party?"
+    assert:
+      - type: contains-json
+      - type: javascript
+        value: |
+          const parsed = JSON.parse(output);
+          parsed.debate_required === true
+
+# ── Rewriting Prompt Tests ────────────────────────────────────────────────────
+  - vars:
+      query: "what did we decide about the budget last time"
+    assert:
+      - type: not-contains
+        value: "last time"         # rewritten query should be specific
+      - type: javascript
+        value: output.length > 5  # should return a non-empty rewrite

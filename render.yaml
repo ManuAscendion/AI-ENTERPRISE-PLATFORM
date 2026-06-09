@@ -1,0 +1,35 @@
+services:
+  # FastAPI Backend
+  - type: web
+    name: enterprise-ai-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m spacy download en_core_web_sm
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false  # Set in Render dashboard — get from console.anthropic.com
+      - key: OPENAI_API_KEY
+        sync: false  # Set in Render dashboard — get from platform.openai.com
+      - key: GOOGLE_API_KEY
+        sync: false  # Set in Render dashboard — get from Google AI Studio (aistudio.google.com)
+      - key: GROQ_API_KEY
+        sync: false  # Set in Render dashboard — get from console.groq.com (free tier)
+      - key: COHERE_API_KEY
+        sync: false  # Set in Render dashboard — get from cohere.com (free tier)
+      - key: DATABASE_URL
+        sync: false  # Set in Render dashboard — get from Neon dashboard (neon.tech)
+      - key: WEAVIATE_URL
+        sync: false  # Set in Render dashboard — get from Weaviate Cloud dashboard (console.weaviate.cloud)
+      - key: WEAVIATE_API_KEY
+        sync: false  # Set in Render dashboard — get from Weaviate Cloud dashboard
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false  # Set in Render dashboard — get from Langfuse Cloud (cloud.langfuse.com)
+      - key: LANGFUSE_SECRET_KEY
+        sync: false  # Set in Render dashboard — get from Langfuse Cloud
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com  # Use your own Langfuse Cloud host if self-hosting
+      - key: ENVIRONMENT
+        value: production

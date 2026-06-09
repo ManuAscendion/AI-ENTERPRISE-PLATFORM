@@ -1,0 +1,118 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "annotations": {"list": []},
+  "description": "Enterprise AI Platform — Infrastructure Metrics",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "orientation": "auto", "textMode": "auto"},
+      "title": "Total Queries",
+      "type": "stat",
+      "targets": [{"expr": "sum(enterprise_ai_requests_total)", "legendFormat": "Total Queries"}]
+    },
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "currencyINR"}, "overrides": []},
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "id": 2,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Total Cost (INR)",
+      "type": "stat",
+      "targets": [{"expr": "sum(enterprise_ai_cost_inr_total)", "legendFormat": "Total Cost"}]
+    },
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "id": 3,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Cache Hit Rate",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "rate(enterprise_ai_cache_hits_total[5m]) / rate(enterprise_ai_requests_total[5m])",
+          "legendFormat": "Cache Hit Rate"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "id": 4,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Pending Governance",
+      "type": "stat",
+      "targets": [{"expr": "enterprise_ai_governance_pending", "legendFormat": "Pending"}]
+    },
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "id": 5,
+      "title": "Request Rate by Complexity",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(enterprise_ai_requests_total[5m])", "legendFormat": "{{complexity}}"}
+      ]
+    },
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "id": 6,
+      "title": "P95 Latency by Complexity",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(enterprise_ai_request_latency_seconds_bucket[5m]))",
+          "legendFormat": "p95 {{complexity}}"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "id": 7,
+      "title": "LLM Calls by Model",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(enterprise_ai_llm_calls_total[5m])", "legendFormat": "{{model}} / {{stage}}"}
+      ]
+    },
+    {
+      "datasource": {"type": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "id": 8,
+      "title": "Errors by Stage",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(enterprise_ai_errors_total[5m])", "legendFormat": "{{stage}}"}
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["enterprise-ai", "llm", "rag"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Enterprise AI Platform",
+  "uid": "enterprise-ai-v1",
+  "version": 1
+}
